@@ -1,0 +1,16 @@
+# Prerequisites and Dependencies
+node_modules/
+bin/
+obj/
+
+# Environment secrets (NEVER check these in)
+.env
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDEs and Editors
+.vscode/
+.idea/
