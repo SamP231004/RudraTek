@@ -1,157 +1,192 @@
-# ⬡ Forge — Project Management API
+# ⚒️ Forge --- Project Management API
 
-Secure, multi-tenant RESTful API built with **Node.js + Express + Supabase**.  
-JWT authentication, ownership-enforced CRUD, input validation, modular architecture.
+> 🔐 **Secure, Multi-Tenant REST API** built with **Node.js, Express,
+> and Supabase**
 
----
+Forge is a **production-ready backend API** designed for managing
+projects in a **secure multi-tenant environment**. It features **JWT
+authentication**, **ownership-based authorization**, **input
+validation**, and a **modular architecture** that scales well for
+real-world applications.
 
-## Architecture
+------------------------------------------------------------------------
 
+# 🌍 Live Deployment
+
+🚀 **Backend API** https://rudra-tek.vercel.app/
+
+💻 **Frontend** https://rudra-tek-frontend.vercel.app/
+
+------------------------------------------------------------------------
+
+# 🚀 Features
+
+✨ **Secure Authentication** - JWT authentication with **Bearer token
+support** - Password hashing using **bcrypt**
+
+🏢 **Multi-Tenant Architecture** - Supports multiple
+companies/organizations - Enforces **tenant isolation** via `company_id`
+
+📦 **Project Management CRUD** - Create, read, update, delete projects -
+Ownership enforced on all operations
+
+🛡️ **Security First** - Helmet security headers - Centralized error
+handling - Input validation on every endpoint
+
+⚙️ **Production-Ready Architecture** - Modular folder structure -
+Service layer abstraction - Environment-based configuration
+
+------------------------------------------------------------------------
+
+# 🏗️ Project Architecture
+
+    src/
+    │
+    ├── app.js                     # 🚀 Express server entry point
+    │
+    ├── config/
+    │   └── supabase.js            # 🔌 Supabase client (service role)
+    │
+    ├── controllers/
+    │   ├── authController.js      # 🔐 Authentication route handlers
+    │   └── projectController.js   # 📦 Project route handlers
+    │
+    ├── middleware/
+    │   ├── auth.js                # 🛡️ JWT verification middleware
+    │   └── errorHandler.js        # ⚠️ Global error handler + AppError
+    │
+    ├── routes/
+    │   ├── auth.js                # 🔑 /auth routes
+    │   └── projects.js            # 📁 /projects routes
+    │
+    ├── services/
+    │   ├── authService.js         # 🧠 Auth business logic
+    │   └── projectService.js      # 📊 Project logic + ownership checks
+    │
+    └── validators/
+        └── index.js               # ✅ express-validator rules
+
+    frontend/
+    └── index.html                 # 🌐 Minimal SPA frontend
+
+    supabase_schema.sql            # 🗄️ Database schema
+    .env.example                   # ⚙️ Environment variable template
+
+------------------------------------------------------------------------
+
+# 🗄️ Supabase Setup
+
+1.  Create a project at **https://supabase.com**
+2.  Open **SQL Editor**
+3.  Paste and run:
+
+```{=html}
+<!-- -->
 ```
-src/
-├── app.js                  # Express server entry point
-├── config/
-│   └── supabase.js         # Supabase client (service role)
-├── controllers/
-│   ├── authController.js   # HTTP handler for auth routes
-│   └── projectController.js# HTTP handler for project routes
-├── middleware/
-│   ├── auth.js             # JWT verification middleware
-│   └── errorHandler.js     # Global error handler + AppError class
-├── routes/
-│   ├── auth.js             # POST /auth/register, /login, GET /auth/me
-│   └── projects.js         # Full CRUD for /projects
-├── services/
-│   ├── authService.js      # Register, login, profile business logic
-│   └── projectService.js   # Project CRUD + ownership enforcement
-└── validators/
-    └── index.js            # express-validator rules for all routes
-frontend/
-└── index.html              # Minimal SPA frontend
-supabase_schema.sql         # Run in Supabase SQL editor to set up tables
-.env.example                # Environment variable template
-```
+    supabase_schema.sql
 
----
+4.  Copy keys from **Project Settings → API**
 
-## Supabase Setup
+You will need:
 
-1. Create a project at [supabase.com](https://supabase.com)
-2. Go to **SQL Editor** → paste and run `supabase_schema.sql`
-3. Copy your project URL and keys from **Project Settings → API**
+-   `SUPABASE_URL`
+-   `SUPABASE_ANON_KEY`
+-   `SUPABASE_SERVICE_ROLE_KEY`
 
----
+------------------------------------------------------------------------
 
-## Environment Setup
+# ⚙️ Environment Setup
 
-```bash
-cp .env.example .env
-```
+Copy the environment template:
 
-Fill in your `.env`:
+    cp .env.example .env
 
-```env
-SUPABASE_URL=https://xxxx.supabase.co
-SUPABASE_ANON_KEY=eyJ...
-SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Used server-side (keeps bypassing RLS)
+Update variables:
 
-JWT_SECRET=your-min-32-char-secret-here
-JWT_EXPIRES_IN=7d
+    SUPABASE_URL=https://xxxx.supabase.co
+    SUPABASE_ANON_KEY=eyJ...
+    SUPABASE_SERVICE_ROLE_KEY=eyJ...
 
-PORT=3000
-NODE_ENV=development
-```
+    JWT_SECRET=your-minimum-32-character-secret
+    JWT_EXPIRES_IN=7d
 
----
+    PORT=3000
+    NODE_ENV=development
 
-## Run
+⚠️ `SUPABASE_SERVICE_ROLE_KEY` should **never be exposed to the
+frontend**.
 
-```bash
-npm install
-npm start          # production
-npm run dev        # with nodemon (install separately: npm i -g nodemon)
-```
+------------------------------------------------------------------------
 
-Open `frontend/index.html` in your browser (or serve it statically).  
-Edit the `API_BASE` constant at the top of the script to match your server.
+# ▶️ Running the Project
 
----
+Install dependencies:
 
-## API Endpoints
+    npm install
 
-### Auth
-| Method | Route | Auth | Description |
-|--------|-------|------|-------------|
-| POST | `/api/auth/register` | ✗ | Create account |
-| POST | `/api/auth/login` | ✗ | Login → JWT token |
-| GET | `/api/auth/me` | ✓ | Current user profile |
+Development:
 
-### Projects
-| Method | Route | Auth | Description |
-|--------|-------|------|-------------|
-| GET | `/api/projects` | ✓ | List your projects (filter by status, paginate) |
-| POST | `/api/projects` | ✓ | Create project |
-| GET | `/api/projects/:id` | ✓ | Get single project (owner only) |
-| PATCH | `/api/projects/:id` | ✓ | Update project (owner only) |
-| DELETE | `/api/projects/:id` | ✓ | Delete project (owner only) |
+    npm run dev
 
-### Query Params for GET /api/projects
-- `status` — filter by `active | on_hold | completed | archived`
-- `page` — page number (default: 1)
-- `limit` — results per page, max 100 (default: 20)
+Production:
 
----
+    npm start
 
-## Security Architecture
+------------------------------------------------------------------------
 
-| Layer | Mechanism |
-|-------|-----------|
-| Transport | Helmet.js security headers |
-| Authentication | JWT (HS256), 7-day expiry, Bearer scheme |
-| Authorization | Ownership check in service layer before every mutation |
-| Validation | express-validator on all inputs (type, length, enum, UUID) |
-| Passwords | bcrypt with 12 salt rounds |
-| Multi-tenancy | `company_id` on both users and projects; JWT carries tenant context |
-| Error handling | Centralized AppError class; no stack traces in production |
+# 📡 API Endpoints
 
----
+## 🔐 Authentication
 
-## Example Requests
+  Method   Route                  Auth   Description
+  -------- ---------------------- ------ -----------------------
+  POST     `/api/auth/register`   ❌     Create new account
+  POST     `/api/auth/login`      ❌     Login and receive JWT
+  GET      `/api/auth/me`         ✅     Get current user
 
-```bash
-# Register
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"alice@acme.com","password":"Secret123","name":"Alice"}'
+------------------------------------------------------------------------
 
-# Login
-curl -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"alice@acme.com","password":"Secret123"}'
+## 📦 Projects
 
-# Create project (use token from login)
-curl -X POST http://localhost:3000/api/projects \
-  -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Website Redesign","status":"active","description":"Q2 initiative"}'
+  Method   Route                 Auth   Description
+  -------- --------------------- ------ --------------------
+  GET      `/api/projects`       ✅     List projects
+  POST     `/api/projects`       ✅     Create project
+  GET      `/api/projects/:id`   ✅     Get single project
+  PATCH    `/api/projects/:id`   ✅     Update project
+  DELETE   `/api/projects/:id`   ✅     Delete project
 
-# List projects
-curl http://localhost:3000/api/projects?status=active \
-  -H "Authorization: Bearer <token>"
-```
+------------------------------------------------------------------------
 
----
+# 🔒 Security Architecture
 
-## Project Entity
+  Layer               Mechanism
+  ------------------- -------------------------
+  🌐 Transport        Helmet security headers
+  🔐 Authentication   JWT (HS256)
+  🧾 Authorization    Ownership validation
+  ✅ Validation       express-validator
+  🔑 Passwords        bcrypt (12 rounds)
+  🏢 Multi-Tenancy    company_id enforcement
+  ⚠️ Errors           Centralized AppError
 
-```typescript
-Project {
-  id:          UUID (auto)
-  title:       string  (3–120 chars, required)
-  description: string? (max 2000 chars)
-  status:      "active" | "on_hold" | "completed" | "archived"
-  owner_id:    UUID    (set from JWT, immutable)
-  company_id:  UUID?   (tenant identifier)
-  created_at:  timestamp
-  updated_at:  timestamp (auto-updated)
-}
+------------------------------------------------------------------------
+
+# 👨‍💻 Author
+
+**Samarth Patel**
+
+🌐 Portfolio\
+https://samp231004.github.io/Portfolio/
+
+💻 GitHub\
+https://github.com/SamP231004
+
+👔 LinkedIn\
+https://www.linkedin.com/in/samp231004/
+
+🐦 X (Twitter)\
+https://x.com/SamP231004
+
+📄 Resume\
+https://drive.google.com/file/d/1Ci5U-3jc_Xhmj7oOVeFsdix1uGfOCAom/view?usp=sharing
